@@ -4,6 +4,9 @@
  * To use add `--scan --init-script build-scan-agree.gradle` to your Gradle command-line
  * Works with Gradle 4.4 - Gradle 8.4 (at least)
  */
+
+import org.gradle.util.GradleVersion
+
 def isTopLevelBuild = gradle.getParent() == null
 
 if (isTopLevelBuild) {
