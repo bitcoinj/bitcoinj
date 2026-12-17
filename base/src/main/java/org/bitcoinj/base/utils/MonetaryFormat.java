@@ -501,10 +501,19 @@ public final class MonetaryFormat {
             numbers = str;
             decimals = DECIMALS_PADDING;
         }
-        String satoshis = numbers + decimals.substring(0, smallestUnitExponent - shift);
+        if (numbers.isEmpty() && (decimalMarkIndex == -1 || decimalMarkIndex == str.length() - 1))
+            throw new NumberFormatException("no digits: " + str);
+        int usedDecimals = smallestUnitExponent - shift;
+        String satoshis = numbers + decimals.substring(0, usedDecimals);
         for (char c : satoshis.toCharArray())
             if (!Character.isDigit(c))
                 throw new NumberFormatException("illegal character: " + c);
+        for (char c : decimals.substring(usedDecimals).toCharArray()) {
+            if (!Character.isDigit(c))
+                throw new NumberFormatException("illegal character: " + c);
+            if (Character.digit(c, 10) != 0)
+                throw new NumberFormatException("too much precision: " + str);
+        }
         long value = Long.parseLong(satoshis); // Non-arabic digits allowed here.
         if (first == negativeSign)
             value = -value;
