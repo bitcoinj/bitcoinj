@@ -361,6 +361,47 @@ public class MonetaryFormatTest {
         NO_CODE.parse("-99999999999999999999");
     }
 
+    @Test(expected = NumberFormatException.class)
+    public void parseInvalidCharacterBeyondPrecision() {
+        NO_CODE.parse("1.00000000abc");
+    }
+
+    @Test(expected = NumberFormatException.class)
+    public void parseInvalidWhitespaceAfterAllDecimals() {
+        NO_CODE.parse("1.00000000 ");
+    }
+
+    @Test(expected = NumberFormatException.class)
+    public void parseInvalidTooMuchPrecision() {
+        NO_CODE.parse("0.123456789");
+    }
+
+    @Test(expected = NumberFormatException.class)
+    public void parseInvalidTooMuchPrecisionSat() {
+        MonetaryFormat.SAT.parse("1.5");
+    }
+
+    @Test(expected = NumberFormatException.class)
+    public void parseInvalidTooMuchPrecisionFiat() {
+        NO_CODE.parseFiat("EUR", "1.23456");
+    }
+
+    @Test(expected = NumberFormatException.class)
+    public void parseInvalidSignOnly() {
+        NO_CODE.parse("-");
+    }
+
+    @Test(expected = NumberFormatException.class)
+    public void parseInvalidDecimalMarkOnly() {
+        NO_CODE.parse(".");
+    }
+
+    @Test
+    public void parseTrailingZerosBeyondPrecision() {
+        assertEquals(Coin.SATOSHI, NO_CODE.parse("0.000000010000"));
+        assertEquals(Coin.SATOSHI, MonetaryFormat.SAT.parse("1.000"));
+    }
+
     private static final Fiat ONE_EURO = Fiat.parseFiat("EUR", "1");
 
     @Test
