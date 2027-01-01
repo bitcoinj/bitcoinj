@@ -9,7 +9,7 @@ import org.gradle.util.GradleVersion
 def gradleVersions = [
         GradleVersion.version("4.4.1"), // trixie
         GradleVersion.version("5.6.4"), // forky
-        GradleVersion.version("5.6.4") // sid
+        GradleVersion.version("6.9.4") // sid
 ]
 
 if (!(GradleVersion.current() in gradleVersions)) {
