@@ -132,7 +132,7 @@ class DefaultAddressParserProvider implements AddressParser.AddressParserProvide
      */
     private LegacyAddress parseBase58AnyNetwork(String base58)
             throws AddressFormatException, AddressFormatException.WrongNetwork {
-        int version = Base58.decodeChecked(base58)[0] & 0xFF;
+        int version = LegacyAddress.decodeBase58WithVersion(base58)[0] & 0xFF;
         return base58Networks.stream()
                 .filter(n -> version == n.legacyAddressHeader() || version == n.legacyP2SHHeader())
                 .findFirst()

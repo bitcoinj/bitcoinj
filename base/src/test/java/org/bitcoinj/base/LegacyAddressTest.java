@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -114,6 +115,48 @@ public class LegacyAddressTest {
         } catch (AddressFormatException e) {
             fail();
         }
+    }
+
+    // A valid Base58Check checksum does not imply that a legacy address has a version byte.
+    private static final String EMPTY_BASE58CHECK = "3QJmnh";
+
+    @Test
+    public void emptyBase58CheckPayload() {
+        assertEquals(0, Base58.decodeChecked(EMPTY_BASE58CHECK).length);
+        assertThrows(AddressFormatException.InvalidDataLength.class,
+                () -> LegacyAddress.fromBase58(EMPTY_BASE58CHECK, MAINNET));
+    }
+
+    @Test
+    public void emptyBase58CheckPayloadDefaultParser() {
+        AddressParser parser = AddressParser.getDefault();
+        assertThrows(AddressFormatException.class, () -> parser.parseAddress(EMPTY_BASE58CHECK));
+    }
+
+    @Test
+    public void emptyBase58CheckPayloadNetworkParser() {
+        AddressParser parser = AddressParser.getDefault(MAINNET);
+        assertThrows(AddressFormatException.class, () -> parser.parseAddress(EMPTY_BASE58CHECK));
+    }
+
+    @Test
+    public void base58CheckAddressControls() {
+        String address = "17kzeh4N8g49GFvdDzSf8PjaPfyoD1MndL";
+        assertEquals(address, LegacyAddress.fromBase58(address, MAINNET).toString());
+        assertEquals(address, AddressParser.getDefault().parseAddress(address).toString());
+        assertEquals(address, AddressParser.getDefault(MAINNET).parseAddress(address).toString());
+        assertThrows(AddressFormatException.WrongNetwork.class,
+                () -> LegacyAddress.fromBase58(address, TESTNET));
+        AddressParser testnetParser = AddressParser.getDefault(TESTNET);
+        assertThrows(AddressFormatException.WrongNetwork.class, () -> testnetParser.parseAddress(address));
+        byte[] decoded = Base58.decode(address);
+        decoded[decoded.length - 1] ^= 1;
+        String invalidChecksum = Base58.encode(decoded);
+        assertThrows(AddressFormatException.InvalidChecksum.class,
+                () -> LegacyAddress.fromBase58(invalidChecksum, MAINNET));
+        String versionOnly = Base58.encodeChecked(MAINNET.legacyAddressHeader(), new byte[0]);
+        assertThrows(AddressFormatException.InvalidDataLength.class,
+                () -> LegacyAddress.fromBase58(versionOnly, MAINNET));
     }
 
     @Test
