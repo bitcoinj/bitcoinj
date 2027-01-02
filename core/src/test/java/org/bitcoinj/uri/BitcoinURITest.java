@@ -20,6 +20,7 @@ import org.bitcoinj.base.AddressParser;
 import org.bitcoinj.base.BitcoinNetwork;
 import org.bitcoinj.base.Address;
 import org.bitcoinj.base.LegacyAddress;
+import org.bitcoinj.base.exceptions.AddressFormatException;
 import org.bitcoinj.core.NetworkParameters;
 import org.bitcoinj.params.Networks;
 import org.bitcoinj.testing.MockAltNetworkParams;
@@ -37,6 +38,7 @@ import static org.bitcoinj.base.Coin.parseCoin;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
@@ -196,6 +198,20 @@ public class BitcoinURITest {
             fail("Expecting BitcoinURIParseException");
         } catch (BitcoinURIParseException e) {
         }
+    }
+
+    @Test
+    public void testBad_EmptyBase58CheckPayloadAnyNetwork() {
+        BitcoinURIParseException failure = assertThrows(BitcoinURIParseException.class,
+                () -> BitcoinURI.of("bitcoin:3QJmnh"));
+        assertTrue(failure.getCause() instanceof AddressFormatException);
+    }
+
+    @Test
+    public void testBad_EmptyBase58CheckPayloadExpectedNetwork() {
+        BitcoinURIParseException failure = assertThrows(BitcoinURIParseException.class,
+                () -> BitcoinURI.of("bitcoin:3QJmnh", MAINNET));
+        assertTrue(failure.getCause() instanceof AddressFormatException);
     }
 
     /**

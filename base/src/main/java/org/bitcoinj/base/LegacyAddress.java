@@ -117,6 +117,8 @@ public class LegacyAddress implements Address {
     public static LegacyAddress fromBase58(String base58, Network network)
             throws AddressFormatException, AddressFormatException.WrongNetwork {
         byte[] versionAndDataBytes = Base58.decodeChecked(base58);
+        if (versionAndDataBytes.length == 0)
+            throw new AddressFormatException.InvalidDataLength("Legacy address is missing its version byte");
         int version = versionAndDataBytes[0] & 0xFF;
         byte[] bytes = Arrays.copyOfRange(versionAndDataBytes, 1, versionAndDataBytes.length);
         if (version == network.legacyAddressHeader())
