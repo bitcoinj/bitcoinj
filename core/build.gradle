@@ -13,7 +13,7 @@ dependencies {
     api 'org.jspecify:jspecify:1.0.1'
     api 'org.bouncycastle:bcprov-jdk15to18:1.87'
     api 'com.google.guava:guava:33.8.0-android'
-    api 'com.google.protobuf:protobuf-javalite:4.37.0'
+    api 'com.google.protobuf:protobuf-javalite:4.37.1'
 
     implementation 'org.slf4j:slf4j-api:2.0.20'
 
