@@ -501,11 +501,22 @@ public final class MonetaryFormat {
             numbers = str;
             decimals = DECIMALS_PADDING;
         }
-        String satoshis = numbers + decimals.substring(0, smallestUnitExponent - shift);
-        for (char c : satoshis.toCharArray())
+        if (numbers.isEmpty() && decimalMarkIndex == -1)
+            throw new NumberFormatException("no digits after sign");
+        if (numbers.isEmpty() && decimalMarkIndex == str.length() - 1)
+            throw new NumberFormatException("no digits around decimal mark: " + str);
+        int usedDecimals = smallestUnitExponent - shift;
+        String smallestUnits = numbers + decimals.substring(0, usedDecimals);
+        for (char c : smallestUnits.toCharArray())
             if (!Character.isDigit(c))
                 throw new NumberFormatException("illegal character: " + c);
-        long value = Long.parseLong(satoshis); // Non-arabic digits allowed here.
+        for (char c : decimals.substring(usedDecimals).toCharArray()) {
+            if (!Character.isDigit(c))
+                throw new NumberFormatException("illegal character: " + c);
+            if (Character.digit(c, 10) != 0)
+                throw new NumberFormatException("too much precision: " + str);
+        }
+        long value = Long.parseLong(smallestUnits); // Non-arabic digits allowed here.
         if (first == negativeSign)
             value = -value;
         return value;
