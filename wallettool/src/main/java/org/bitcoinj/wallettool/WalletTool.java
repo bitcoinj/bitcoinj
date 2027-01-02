@@ -81,6 +81,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.Callable;
@@ -324,7 +325,7 @@ public class WalletTool implements Callable<Integer> {
     public Integer call() throws IOException, BlockStoreException {
         ActionEnum action;
         try {
-            action = ActionEnum.valueOf(actionStr.toUpperCase().replace("-", "_"));
+            action = ActionEnum.valueOf(actionStr.toUpperCase(Locale.ROOT).replace("-", "_"));
         } catch (IllegalArgumentException e) {
             System.err.println("Could not understand action name " + actionStr);
             return 1;
