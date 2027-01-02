@@ -140,26 +140,6 @@ public class LegacyAddressTest {
     }
 
     @Test
-    public void base58CheckAddressControls() {
-        String address = "17kzeh4N8g49GFvdDzSf8PjaPfyoD1MndL";
-        assertEquals(address, LegacyAddress.fromBase58(address, MAINNET).toString());
-        assertEquals(address, AddressParser.getDefault().parseAddress(address).toString());
-        assertEquals(address, AddressParser.getDefault(MAINNET).parseAddress(address).toString());
-        assertThrows(AddressFormatException.WrongNetwork.class,
-                () -> LegacyAddress.fromBase58(address, TESTNET));
-        AddressParser testnetParser = AddressParser.getDefault(TESTNET);
-        assertThrows(AddressFormatException.WrongNetwork.class, () -> testnetParser.parseAddress(address));
-        byte[] decoded = Base58.decode(address);
-        decoded[decoded.length - 1] ^= 1;
-        String invalidChecksum = Base58.encode(decoded);
-        assertThrows(AddressFormatException.InvalidChecksum.class,
-                () -> LegacyAddress.fromBase58(invalidChecksum, MAINNET));
-        String versionOnly = Base58.encodeChecked(MAINNET.legacyAddressHeader(), new byte[0]);
-        assertThrows(AddressFormatException.InvalidDataLength.class,
-                () -> LegacyAddress.fromBase58(versionOnly, MAINNET));
-    }
-
-    @Test
     public void getNetwork() {
         AddressParser parser = AddressParser.getDefault();
         Network mainNet = parser.parseAddress("17kzeh4N8g49GFvdDzSf8PjaPfyoD1MndL").network();

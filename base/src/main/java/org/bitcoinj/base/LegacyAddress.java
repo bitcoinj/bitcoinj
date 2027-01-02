@@ -116,7 +116,9 @@ public class LegacyAddress implements Address {
      */
     public static LegacyAddress fromBase58(String base58, Network network)
             throws AddressFormatException, AddressFormatException.WrongNetwork {
-        byte[] versionAndDataBytes = decodeBase58WithVersion(base58);
+        byte[] versionAndDataBytes = Base58.decodeChecked(base58);
+        if (versionAndDataBytes.length == 0)
+            throw new AddressFormatException.InvalidDataLength("Legacy address is missing its version byte");
         int version = versionAndDataBytes[0] & 0xFF;
         byte[] bytes = Arrays.copyOfRange(versionAndDataBytes, 1, versionAndDataBytes.length);
         if (version == network.legacyAddressHeader())
@@ -124,14 +126,6 @@ public class LegacyAddress implements Address {
         else if (version == network.legacyP2SHHeader())
             return new LegacyAddress(network, true, bytes);
         throw new AddressFormatException.WrongNetwork(version);
-    }
-
-    /** Decode a checked legacy address payload, which must include a version byte. */
-    static byte[] decodeBase58WithVersion(String base58) throws AddressFormatException {
-        byte[] versionAndDataBytes = Base58.decodeChecked(base58);
-        if (versionAndDataBytes.length == 0)
-            throw new AddressFormatException.InvalidDataLength("Legacy address is missing its version byte");
-        return versionAndDataBytes;
     }
 
     /**
